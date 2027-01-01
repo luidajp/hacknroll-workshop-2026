@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Q&amp;A</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Live Q&amp;A</h1>
+  </header>
+  <main>
+    <form id="ask">
+      <label for="body">Ask a question (anonymous)</label>
+      <textarea id="body" rows="3" required></textarea>
+      <div class="row">
+        <span></span>
+        <button type="submit">Send</button>
+      </div>
+    </form>
+    <ol id="questions"></ol>
+  </main>
+</body>
+</html>

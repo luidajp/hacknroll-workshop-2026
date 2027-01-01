@@ -1,0 +1,136 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f7f7f5;
+  --card: #fff;
+  --text: #1d1d1b;
+  --muted: #6b6b66;
+  --accent: #2f5bd3;
+  --line: #ddd;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151514;
+    --card: #222220;
+    --text: #eeeeea;
+    --muted: #a3a39c;
+    --accent: #8aa8ff;
+    --line: #3a3a37;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  max-width: 40rem;
+  padding: 0 16px 48px;
+  font:
+    16px / 1.5 system-ui,
+    sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+#status {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+form,
+li {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+label {
+  font-weight: 600;
+}
+textarea {
+  width: 100%;
+  margin-top: 8px;
+  font: inherit;
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: inherit;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+#count,
+#empty {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+#error {
+  color: #d33;
+  margin: 8px 0 0;
+  min-height: 1.5em;
+}
+button {
+  font: inherit;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--card);
+  cursor: pointer;
+  min-height: 44px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+ol {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+li p {
+  flex: 1;
+  max-height: 16rem;
+  overflow-y: auto;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+li button[aria-pressed] {
+  background: transparent;
+  color: var(--accent);
+  min-width: 4.5rem;
+}
+li button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--card);
+}
+.host {
+  flex-basis: 100%;
+  display: flex;
+  gap: 12px;
+}
+li.answered {
+  opacity: 0.6;
+}
+.tag {
+  font-size: 0.75rem;
+  color: var(--muted);
+  align-self: center;
+}
+#host-tools {
+  margin-top: 12px;
+}

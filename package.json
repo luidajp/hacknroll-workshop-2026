@@ -1,0 +1,22 @@
+{
+  "name": "live-qa-workshop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.21.3",
+  "workspaces": [
+    "initial",
+    "complete"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces",
+    "typecheck": "tsc",
+    "lint": "biome check .",
+    "format": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^26.6.12",
+    "typescript": "^5.9.3"
+  }
+}

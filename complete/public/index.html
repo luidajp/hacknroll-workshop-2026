@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Q&amp;A</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Live Q&amp;A</h1>
+    <span id="status" role="status">Connecting…</span>
+  </header>
+  <main>
+    <form id="ask">
+      <label for="body">Ask a question (anonymous)</label>
+      <textarea id="body" maxlength="280" rows="3" required></textarea>
+      <div class="row">
+        <span id="count">0 / 280</span>
+        <button type="submit">Send</button>
+      </div>
+      <p id="error" role="alert"></p>
+    </form>
+    <section id="host-tools" hidden>
+      <button id="reset" type="button">Reset all questions</button>
+    </section>
+    <ol id="questions"></ol>
+    <p id="empty">No questions yet. Be the first to ask.</p>
+  </main>
+</body>
+</html>
