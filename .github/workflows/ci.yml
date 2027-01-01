@@ -7,7 +7,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A cancelled run on main could leave a release half done.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -44,3 +45,25 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: complete/formal/run.sh
+
+  # Runs only where the speakers set QA_DEMO_URL, so forks just run the checks.
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.QA_DEMO_URL != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-southeast-1
+          # These logs are public.
+          mask-aws-account-id: true
+      - run: .github/deploy.sh qa-demo
+      - name: Check the new version answers
+        run: curl --fail --silent --retry 10 --retry-delay 3 --retry-all-errors "$URL/healthz"
+        env:
+          URL: ${{ vars.QA_DEMO_URL }}
