@@ -8,7 +8,7 @@ case "$app" in qa-demo | qa-live) ;; *) echo "Usage: $0 qa-demo|qa-live" >&2; ex
 cd "$(dirname "$0")/.."
 export AWS_REGION=ap-southeast-1 AWS_PAGER=""
 
-repo=$(aws ecr describe-repositories --repository-names live-qa \
+repo=$(aws ecr describe-repositories --repository-names workshop \
   --query 'repositories[0].repositoryUri' --output text)
 image="$repo:$(git rev-parse --short HEAD)-$(date -u +%Y%m%d%H%M%S)"
 aws ecr get-login-password | docker login --username AWS --password-stdin "${repo%%/*}"
@@ -23,12 +23,12 @@ definition=$(aws ecs describe-task-definition --task-definition "$app" --query t
 revision=$(aws ecs register-task-definition --cli-input-json "$definition" \
   --query taskDefinition.taskDefinitionArn --output text)
 
-aws ecs update-service --cluster live-qa --service "$app" \
+aws ecs update-service --cluster workshop --service "$app" \
   --task-definition "$revision" --desired-count 1 --query service.status --output text
-aws ecs wait services-stable --cluster live-qa --services "$app"
+aws ecs wait services-stable --cluster workshop --services "$app"
 
 # ECS also reports "stable" after it rolls a failed release back.
-running=$(aws ecs describe-services --cluster live-qa --services "$app" \
+running=$(aws ecs describe-services --cluster workshop --services "$app" \
   --query 'services[0].taskDefinition' --output text)
 if [ "$running" != "$revision" ]; then
   echo "Release failed; ECS went back to ${running##*/}" >&2
