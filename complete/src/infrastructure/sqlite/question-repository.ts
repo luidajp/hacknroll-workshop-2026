@@ -22,9 +22,12 @@ export function openQuestionRepository(path: string): QuestionRepository & { clo
       PRIMARY KEY (question_id, voter_id)
     );
   `);
+  // Added here, not in CREATE TABLE, so a database from an earlier version gets it too.
+  if (!db.prepare("SELECT 1 FROM pragma_table_info('questions') WHERE name = 'answer'").get())
+    db.exec("ALTER TABLE questions ADD COLUMN answer TEXT");
 
   const columns =
-    "id, body, vote_count AS votes, answered_at IS NOT NULL AS answered, created_at AS createdAt";
+    "id, body, vote_count AS votes, answered_at IS NOT NULL AS answered, answer, created_at AS createdAt";
   const listStmt = db.prepare(`SELECT ${columns} FROM questions`);
   const findStmt = db.prepare(`SELECT ${columns} FROM questions WHERE id = ?`);
   const insertQuestion = db.prepare(
@@ -35,15 +38,16 @@ export function openQuestionRepository(path: string): QuestionRepository & { clo
   );
   const deleteVote = db.prepare("DELETE FROM votes WHERE question_id = ? AND voter_id = ?");
   const addCount = db.prepare("UPDATE questions SET vote_count = vote_count + ? WHERE id = ?");
-  const answer = db.prepare(
-    "UPDATE questions SET answered_at = ? WHERE id = ? AND answered_at IS NULL",
-  );
+  const setAnswered = db.prepare(`
+    UPDATE questions SET answered_at = COALESCE(answered_at, :at), answer = COALESCE(:answer, answer)
+    WHERE id = :id AND (answered_at IS NULL OR answer IS NOT COALESCE(:answer, answer))
+  `);
 
   const deleteQuestion = db.prepare("DELETE FROM questions WHERE id = ?");
   const deleteVotes = db.prepare("DELETE FROM votes WHERE question_id = ?");
 
   const toQuestion = (row: Record<string, unknown>) =>
-    ({ ...row, answered: row.answered === 1 }) as Question;
+    ({ ...row, answered: row.answered === 1, answer: row.answer ?? undefined }) as Question;
 
   function tx<T>(fn: () => T): T {
     db.exec("BEGIN IMMEDIATE");
@@ -79,7 +83,8 @@ export function openQuestionRepository(path: string): QuestionRepository & { clo
       insertQuestion.run(q.id, q.body, authorId, 0, null, q.createdAt).changes === 1,
     addVote: (questionId, voterId) => changeVote(questionId, voterId, true),
     removeVote: (questionId, voterId) => changeVote(questionId, voterId, false),
-    markAnswered: (questionId, at) => answer.run(at, questionId).changes === 1,
+    markAnswered: (id, at, answer) =>
+      setAnswered.run({ id, at, answer: answer ?? null }).changes === 1,
     remove: (questionId) =>
       tx(() => {
         deleteVotes.run(questionId);

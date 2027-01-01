@@ -8,7 +8,8 @@ export interface QuestionRepository {
   // false when nothing changed (already voted / not voted).
   addVote(questionId: string, voterId: string): boolean;
   removeVote(questionId: string, voterId: string): boolean;
-  markAnswered(questionId: string, at: number): boolean;
+  // Keeps the stored answer when none is given. false when nothing changed.
+  markAnswered(questionId: string, at: number, answer?: string): boolean;
   // Also removes its votes. false when it does not exist.
   remove(questionId: string): boolean;
   clear(): void;

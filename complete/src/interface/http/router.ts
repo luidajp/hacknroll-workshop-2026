@@ -108,7 +108,10 @@ export function createRouter(deps: RouterDeps) {
         const [, questionId, action] = match;
         if (action === "answer" && req.method === "POST") {
           if (needHost()) return;
-          markAnswered(deps, questionId);
+          const input = await readJson(req);
+          if (input?.answer !== undefined && typeof input.answer !== "string")
+            throw new InvalidInput("Invalid answer");
+          markAnswered(deps, questionId, input?.answer);
           return send(204);
         }
         if (action === "vote" && req.method === "PUT") {
@@ -144,7 +147,7 @@ async function readJson(req: IncomingMessage) {
     if (raw.length > 4096) throw new InvalidInput("Request too large");
   }
   try {
-    return JSON.parse(raw);
+    return raw ? JSON.parse(raw) : undefined;
   } catch {
     throw new InvalidInput("Invalid JSON");
   }

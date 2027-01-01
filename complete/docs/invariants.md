@@ -23,6 +23,8 @@ Each row is a rule of the service and the check that fails when the rule breaks.
 | B4 | Concurrent votes are neither lost nor duplicated | `api.test.ts` "concurrent votes are neither lost nor duplicated" |
 | B5 | An answered question cannot be voted on | `domain.test.ts`; `usecase.test.ts`; `api.test.ts` "voting on an answered question returns 409" |
 | B6 | Order: unanswered first, most votes, then oldest | `domain.test.ts` "the list puts unanswered first"; `api.test.ts` "questions are sorted" |
+| B7 | A written answer is 1–1000 characters after trimming; the host can add it later and correct it | `domain.test.ts` "an answer must be 1 to 1000 characters"; `usecase.test.ts` "a written answer can be added later" |
+| B8 | A database from an earlier version keeps its questions after an update | `usecase.test.ts` "a database from before written answers" |
 
 B3 and B4 are what the "tests and quality" part of the talk breaks on purpose: remove `if (changes)` in `src/infrastructure/sqlite/question-repository.ts` and four tests fail.
 
@@ -32,7 +34,7 @@ B3 and B4 are what the "tests and quality" part of the talk breaks on purpose: r
 |---|---|---|
 | C1 | One browser posts at most 5 questions per minute | `usecase.test.ts` "asking over the limit"; `api.test.ts` "posting too fast is rate limited" |
 | C2 | Voting on or answering an unknown question returns 404 | `usecase.test.ts`; `api.test.ts` "voting on an unknown question returns 404" |
-| C3 | Only the host can mark answered, delete, reset or initialize | `api.test.ts` "only the host can mark a question answered or reset", "only the host can initialize", "only the host can delete a question" |
+| C3 | Only the host can mark answered, write answers, delete, reset or initialize | `api.test.ts` "only the host can mark a question answered or reset", "only the host can write an answer", "only the host can initialize", "only the host can delete a question" |
 | C4 | Request bodies over 4 KB are refused | `api.test.ts` "a request body over 4 KB is rejected" |
 | C5 | **Unexpected errors do not leak details**, but are logged | `errors.test.ts` "an unexpected error is a 500 that hides details but logs them" |
 | C6 | Every domain error has one HTTP status, in one place | `errors.test.ts` "each domain error maps to its HTTP status" |

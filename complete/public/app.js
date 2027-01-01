@@ -132,6 +132,12 @@ function render(questions) {
         tag.textContent = "Answered";
         li.append(tag);
       }
+      if (q.answer) {
+        const answer = document.createElement("p");
+        answer.className = "answer";
+        answer.textContent = q.answer;
+        li.append(answer);
+      }
       if (hostToken) li.append(hostButtons(q));
       return li;
     }),
@@ -154,10 +160,38 @@ function hostButtons(q) {
   const row = document.createElement("div");
   row.className = "host";
   const path = `/api/questions/${q.id}`;
+  const write = document.createElement("button");
+  write.textContent = q.answer ? "Edit answer" : "Write answer";
+  write.id = `write-${q.id}`;
+  write.onclick = () => openAnswer(q);
+  row.append(write);
   if (!q.answered) add("Mark answered", "done", "Mark as answered?", "POST", `${path}/answer`);
   add("Delete", "delete", "Delete this question and its votes?", "DELETE", path);
   return row;
 }
+
+// Outside the list, so an update does not wipe a half-written answer.
+function openAnswer(q) {
+  $("answer-question").textContent = q.body;
+  $("answer-body").value = q.answer ?? "";
+  $("answer-error").textContent = "";
+  $("answer-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const button = e.submitter;
+    button.disabled = true;
+    try {
+      const answer = $("answer-body").value;
+      await send("POST", `/api/questions/${q.id}/answer`, { answer });
+      $("answer-dialog").close();
+    } catch (err) {
+      $("answer-error").textContent = err.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+  $("answer-dialog").showModal();
+}
+$("answer-cancel").onclick = () => $("answer-dialog").close();
 
 let stream;
 function connect() {

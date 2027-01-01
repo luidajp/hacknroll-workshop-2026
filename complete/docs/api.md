@@ -16,6 +16,7 @@ The behaviour the service promises. The page (`public/app.js`) and the [checker]
 | `body` | 1–280 characters, trimmed |
 | `votes` | Number of browsers that marked "Answer this too"; kept as `votes` in the API |
 | `answered` | Marked answered by the host |
+| `answer` | The host's written answer, 1–1000 characters, trimmed. Absent when there is none |
 | `createdAt` | Milliseconds since 1970 (UTC) |
 
 **List order**: unanswered first; then more votes first; then older (`createdAt`) first.
@@ -38,7 +39,7 @@ Errors return `{"error": "<message>"}` with the status below.
 | `POST /api/questions` `{"id","body"}` | `x-voter-id` | `201 {"id"}`. Same `id` again: `201`, stored once | `400` bad input, `429` more than 5 per minute from one browser |
 | `PUT /api/questions/:id/vote` | `x-voter-id` | `204`. Repeating it changes nothing | `400`, `404` unknown, `409` answered |
 | `DELETE /api/questions/:id/vote` | `x-voter-id` | `204`. Repeating it changes nothing | `400`, `404`, `409` |
-| `POST /api/questions/:id/answer` | host | `204` | `401`, `404` |
+| `POST /api/questions/:id/answer` `{"answer"}` | host | `204`, marked answered. `answer` adds or replaces the written answer; without it (or without a body) any stored answer stays | `400` bad answer, `401`, `404` |
 | `DELETE /api/questions/:id` | host | `204`, question and its votes removed. Repeating it changes nothing | `401` |
 | `POST /api/reset` | host | `204`, empty board | `401` |
 | `POST /api/initialize` | host | `204`, sample board (below) | `401` |
