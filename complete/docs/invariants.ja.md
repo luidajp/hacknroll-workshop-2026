@@ -23,6 +23,8 @@
 | B4 | 同時の投票で票が消えも増えもしない | `api.test.ts`「concurrent votes are neither lost nor duplicated」 |
 | B5 | 回答済みの質問には投票できない | `domain.test.ts`、`usecase.test.ts`、`api.test.ts`「voting on an answered question returns 409」 |
 | B6 | 並び順は未回答が先、票の多い順、同票なら古い順 | `domain.test.ts`「the list puts unanswered first」、`api.test.ts`「questions are sorted」 |
+| B7 | 書いた回答は前後の空白を除いて1〜1000文字。講師は後から追加も修正もできる | `domain.test.ts`「an answer must be 1 to 1000 characters」、`usecase.test.ts`「a written answer can be added later」 |
+| B8 | 以前の版のデータベースは、更新しても質問を失わない | `usecase.test.ts`「a database from before written answers」 |
 
 講義の「テストと品質」の章では、B3 と B4 をわざと壊します。`src/infrastructure/sqlite/question-repository.ts` の `if (changes)` を消すと、4件のテストが失敗します。
 
@@ -32,7 +34,7 @@
 |---|---|---|
 | C1 | 1つのブラウザが投稿できるのは1分に5件まで | `usecase.test.ts`「asking over the limit」、`api.test.ts`「posting too fast is rate limited」 |
 | C2 | 存在しない質問に投票する、または回答済みにすると 404 | `usecase.test.ts`、`api.test.ts`「voting on an unknown question returns 404」 |
-| C3 | 回答済みにする操作、質問の削除、reset、initialize は講師だけができる | `api.test.ts`「only the host can mark a question answered or reset」「only the host can initialize」「only the host can delete a question」 |
+| C3 | 回答済みにする操作、回答の記入、質問の削除、reset、initialize は講師だけができる | `api.test.ts`「only the host can mark a question answered or reset」「only the host can write an answer」「only the host can initialize」「only the host can delete a question」 |
 | C4 | 4KB を超えるリクエスト本文は受け付けない | `api.test.ts`「a request body over 4 KB is rejected」 |
 | C5 | **予期しないエラーの詳細を応答に出さない**。ただしログには残す | `errors.test.ts`「an unexpected error is a 500 that hides details but logs them」 |
 | C6 | ドメインのエラーごとに HTTP ステータスが1つ決まり、その対応は1か所にある | `errors.test.ts`「each domain error maps to its HTTP status」 |

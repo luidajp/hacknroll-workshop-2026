@@ -146,6 +146,25 @@ test("only the host can mark a question answered or reset", async () => {
   assert.equal((await list())[0].answered, true);
 });
 
+test("only the host can write an answer, and everyone sees it", async () => {
+  const id = await ask();
+  const path = `/api/questions/${id}/answer`;
+  assert.equal((await call("POST", path, { body: { answer: "No" } })).status, 401);
+  for (const answer of ["  ", "x".repeat(1001), 5])
+    assert.equal(
+      (await call("POST", path, { token: HOST, body: { answer } })).status,
+      400,
+      String(answer),
+    );
+  assert.equal((await list())[0].answered, false);
+
+  const res = await call("POST", path, { token: HOST, body: { answer: "質問への回答" } });
+  assert.equal(res.status, 204);
+  const [q] = await list();
+  assert.equal(q.answer, "質問への回答");
+  assert.equal(q.answered, true);
+});
+
 test("voting on an unknown question returns 404", async () => {
   assert.equal((await call("PUT", `/api/questions/${randomUUID()}/vote`)).status, 404);
 });

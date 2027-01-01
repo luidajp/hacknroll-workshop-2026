@@ -6,7 +6,7 @@ The service as it stands at the end of the talk. Also the starting point for the
 
 - Live updates with Server-Sent Events
 - "Answer this too" once per browser, safe against retries and double taps
-- Only the host can mark questions answered, delete them or reset
+- Only the host can write answers, mark questions answered, delete them or reset
 - Input limits (1–280 characters, 5 questions per minute per browser)
 
 | Document | What it covers |
@@ -31,7 +31,7 @@ Host:         http://localhost:3000/#host=change-me
 1. Open `http://localhost:3000/` in two browser windows (or one normal and one private window).
 2. Ask a question in one. It appears in the other within a second, without reloading.
 3. Tap "Answer this too" on a question. Tap again to remove your mark.
-4. Open the host URL to see **Mark answered**, **Delete** and **Reset all questions**.
+4. Open the host URL to see **Write answer**, **Mark answered**, **Delete** and **Reset all questions**.
 
 From a phone on the same Wi-Fi: `http://<your laptop's IP>:3000/`.
 

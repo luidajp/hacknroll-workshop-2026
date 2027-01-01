@@ -28,5 +28,17 @@
     <ol id="questions"></ol>
     <p id="empty">No questions yet. Be the first to ask.</p>
   </main>
+  <dialog id="answer-dialog" aria-labelledby="answer-question">
+    <form id="answer-form">
+      <p id="answer-question"></p>
+      <label for="answer-body">Answer (everyone sees it)</label>
+      <textarea id="answer-body" maxlength="1000" rows="6" required></textarea>
+      <div class="row">
+        <button id="answer-cancel" type="button">Cancel</button>
+        <button type="submit">Publish answer</button>
+      </div>
+      <p id="answer-error" role="alert"></p>
+    </form>
+  </dialog>
 </body>
 </html>

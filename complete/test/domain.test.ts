@@ -4,6 +4,7 @@ import { AlreadyAnswered, InvalidInput } from "../src/domain/errors.ts";
 import {
   compareForList,
   ensureCanVote,
+  newAnswer,
   newQuestion,
   type Question,
 } from "../src/domain/question.ts";
@@ -19,6 +20,12 @@ test("a question must be 1 to 280 characters after trimming", () => {
   assert.throws(() => newQuestion("id", "   ", 1), InvalidInput);
   assert.throws(() => newQuestion("id", "x".repeat(281), 1), InvalidInput);
   assert.equal(newQuestion("id", "x".repeat(280), 1).body.length, 280);
+});
+
+test("an answer must be 1 to 1000 characters after trimming", () => {
+  assert.throws(() => newAnswer("   "), InvalidInput);
+  assert.throws(() => newAnswer("x".repeat(1001)), InvalidInput);
+  assert.equal(newAnswer(` ${"x".repeat(1000)} `).length, 1000);
 });
 
 test("an answered question cannot be voted on", () => {
